@@ -1,0 +1,34 @@
+# Sorteador Black TFLOW
+
+Site estático para sortear comentários do Instagram pelo número da linha da planilha. Sem servidor e sem banco de dados: a planilha é lida somente no navegador.
+
+## Como usar
+
+1. Abra o site e carregue a planilha (`.xlsx`, `.xls` ou `.csv`) com **usuário, comentário e data e hora**.
+2. Confira as colunas e informe os perfis que não podem participar.
+3. Baixe a lista de conferência e revise quem ficou de fora.
+4. Abra a tela do sorteio, aperte `F` para tela cheia, inicie a gravação e aperte `Espaço`.
+5. Confira cada sorteado. Se não cumprir as regras, use **Anular e sortear de novo**.
+6. No fim, salve a imagem e o comprovante **antes de fechar a página** (o resultado não fica guardado).
+
+## Regras
+
+- O número sorteado é o número da linha no Excel. Linhas inválidas apenas não concorrem.
+- Não reordene nem filtre a planilha depois de exportada.
+- Regulamento: comentários de 18/11/2026 9h00 a 25/11/2026 23h59 (Brasília), marcando um amigo ainda não marcado pela mesma pessoa. Datas sem fuso são lidas como horário de Brasília.
+- A conferência de seguir, curtir, compartilhar, grupo VIP, idade, residência e perfis falsos é manual.
+- Sorteio com `crypto.getRandomValues`, sem viés. A mesma pessoa não é sorteada duas vezes.
+- Cada resultado é definido antes da animação, que apenas o revela. Anulações ficam no comprovante.
+- O comprovante traz o SHA-256 do arquivo, para conferir que a lista não mudou.
+
+## Desenvolvimento
+
+```bash
+python3 -m http.server 4173
+```
+
+```bash
+node test.js
+```
+
+**Não coloque planilhas de participantes neste repositório.**

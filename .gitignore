@@ -1,0 +1,9 @@
+# Nunca versionar listas de participantes (dados pessoais)
+*.xlsx
+*.xls
+*.csv
+*.pdf
+comprovante-sorteio*.txt
+resultado-sorteio*.png
+.DS_Store
+.vercel

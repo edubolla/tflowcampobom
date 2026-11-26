@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Sorteio Black TFLOW</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- Configuração (não aparece no vídeo) -->
+  <main id="setup">
+    <header>
+      <img src="assets/logo.png" alt="TFLOW" class="setup-logo">
+      <h1>Preparar sorteio</h1>
+      <p>A planilha é lida somente neste navegador. Nada é enviado para a internet.</p>
+    </header>
+
+    <section class="card">
+      <h2>1. Participantes</h2>
+      <label class="file">
+        <input type="file" id="file" accept=".xlsx,.xls,.csv">
+        <span>Escolher planilha (.xlsx, .xls ou .csv)</span>
+      </label>
+      <button type="button" id="demo" class="link">Ou testar com dados fictícios</button>
+
+      <div id="mapping" hidden>
+        <div class="grid">
+          <label>Aba <select id="sheet"></select></label>
+          <label>Coluna do @usuário <select id="col-user"></select></label>
+          <label>Coluna do comentário <select id="col-text"></select></label>
+          <label>Coluna da data e hora <select id="col-date"></select></label>
+        </div>
+        <label class="check"><input type="checkbox" id="has-header" checked> A linha 1 é o cabeçalho</label>
+      </div>
+      <label class="check"><input type="checkbox" id="rules" checked> Aplicar o regulamento Black TFLOW</label>
+      <p class="note">Vale o comentário feito de 18/11 às 9h até 25/11 às 23h59, marcando um amigo ainda não marcado pela mesma pessoa. A própria marcação e as da loja não contam.</p>
+      <label class="stack">Perfis que não podem participar (sócios, equipe, agência e parentes)
+        <textarea id="excluded" rows="2" placeholder="@perfil1, @perfil2"></textarea>
+      </label>
+      <p id="stats" class="stats" aria-live="polite">Nenhuma lista carregada.</p>
+      <p id="warning" class="warning" hidden></p>
+      <button type="button" id="audit" class="link" hidden>Baixar lista de conferência (quem vale e quem não vale)</button>
+    </section>
+
+    <section class="card">
+      <h2>2. Campanha</h2>
+      <div class="grid">
+        <label>Nome do sorteio <input type="text" id="campaign" value="Black TFLOW" maxlength="24"></label>
+        <label>Prêmio <input type="text" id="prize" value="3 peças R$1 cada" maxlength="40"></label>
+        <label>Linha de apoio <input type="text" id="detail" value="Peças de até R$150 cada" maxlength="60"></label>
+        <label>Ganhadores <input type="number" id="winners" value="1" min="1" max="20"></label>
+        <label>Suplentes <input type="number" id="alternates" value="2" min="0" max="20"></label>
+        <label>Certificado de autorização (opcional) <input type="text" id="auth" maxlength="60"></label>
+        <label>Foto do prêmio (opcional) <input type="file" id="photo" accept="image/*"></label>
+      </div>
+      <label class="check"><input type="checkbox" id="sound" checked> Efeitos sonoros</label>
+    </section>
+
+    <button type="button" id="start" class="primary" disabled>Abrir tela do sorteio</button>
+    <p class="hint">Na tela do sorteio: <kbd>Espaço</kbd> avança, <kbd>F</kbd> tela cheia, <kbd>Esc</kbd> volta para cá.</p>
+  </main>
+
+  <!-- Palco 1080×1920 (é o que se grava) -->
+  <div id="show" hidden>
+    <div id="stage">
+      <canvas id="confetti" width="1080" height="1920"></canvas>
+      <div class="badge" id="demo-badge" hidden>SIMULAÇÃO · DADOS FICTÍCIOS</div>
+      <img src="assets/logo.png" alt="TFLOW" class="stage-logo">
+
+      <section class="scene" data-scene="intro">
+        <div>
+          <h1 class="headline" id="s-campaign"></h1>
+          <p class="tagline">clássico, não básico</p>
+        </div>
+        <img id="s-photo" class="photo" alt="" hidden>
+        <div>
+          <p class="eyebrow">Sorteio</p>
+          <h2 class="prize" id="s-prize"></h2>
+          <p class="detail" id="s-detail"></p>
+        </div>
+        <p class="box" id="s-winners"></p>
+        <div class="count"><strong id="s-count">0</strong><span id="s-count-label"></span></div>
+        <button type="button" class="action" data-action="draw">Sortear</button>
+        <p class="meta" id="s-auth"></p>
+      </section>
+
+      <section class="scene" data-scene="countdown">
+        <div id="countdown"></div>
+      </section>
+
+      <section class="scene" data-scene="spin">
+        <p class="eyebrow" id="spin-title"></p>
+        <h2 class="box">Número da linha</h2>
+        <div id="reels"></div>
+        <p class="meta" id="spin-meta"></p>
+      </section>
+
+      <section class="scene" data-scene="winner">
+        <p class="eyebrow" id="w-title"></p>
+        <div class="row-number"><span>linha</span><strong id="w-row"></strong></div>
+        <h2 id="w-user"></h2>
+        <blockquote id="w-text"></blockquote>
+        <p class="meta">Sujeito à conferência do regulamento</p>
+        <button type="button" class="action" data-action="next" id="next">Continuar</button>
+        <div class="tools">
+          <button type="button" data-action="ask">Anular e sortear de novo</button>
+        </div>
+        <div class="annul" id="annul" hidden>
+          <button type="button" data-action="annulComment">Só este comentário não vale<small>marcação falsa, empresa ou famoso</small></button>
+          <button type="button" data-action="annulPerson">A pessoa está desclassificada<small>não seguiu, não curtiu, não compartilhou ou não está no grupo VIP</small></button>
+          <button type="button" data-action="cancel">Cancelar</button>
+        </div>
+      </section>
+
+      <section class="scene" data-scene="summary">
+        <p class="eyebrow" id="r-eyebrow"></p>
+        <h2 id="r-campaign"></h2>
+        <ol id="r-list"></ol>
+        <p class="meta">Sujeito à conferência do regulamento</p>
+        <dl id="r-proof"></dl>
+        <div class="tools">
+          <button type="button" data-action="image">Salvar imagem</button>
+          <button type="button" data-action="report">Baixar comprovante</button>
+        </div>
+      </section>
+
+      <p class="footer">Regulamento no link da bio · Promoção sem vínculo com o Instagram ou a Meta</p>
+    </div>
+  </div>
+
+  <script src="vendor/xlsx.full.min.js"></script>
+  <script src="draw.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
