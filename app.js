@@ -299,7 +299,7 @@
 
     scene('spin');
     $('spin-title').textContent = label(index, session);
-    $('spin-meta').textContent = `${number.format(session.entries.length)} participações · sorteio pelo número da linha`;
+    $('spin-meta').textContent = `${number.format(session.entries.length)} participações · sorteio pelo número do comentário`;
     const digits = String(winner.row).padStart(session.digits, '0').split('').map(Number);
     $('reels').replaceChildren();
     const spins = digits.map((digit, i) => {
@@ -369,7 +369,7 @@
       ['Data e hora', session.drawnAt.toLocaleString('pt-BR', { timeZoneName: 'short' })],
       ['Participações válidas', number.format(session.entries.length)],
       ['Regulamento', session.rules ? `aplicado (${number.format(session.rejected)} fora)` : 'não aplicado'],
-      ...(session.annulled.length ? [['Sorteios anulados', session.annulled.map((a) => 'linha ' + a.row).join(', ')]] : []),
+      ...(session.annulled.length ? [['Sorteios anulados', session.annulled.map((a) => 'comentário ' + a.row).join(', ')]] : []),
       ['Arquivo', session.source.name],
       ['SHA-256', session.source.hash],
       ...(session.auth ? [['Autorização', session.auth]] : [])
@@ -386,7 +386,7 @@
       const who = item.appendChild(document.createElement('div'));
       who.appendChild(document.createElement('small')).textContent = label(i, session);
       who.append(handle(winner.user));
-      item.appendChild(document.createElement('b')).textContent = 'linha ' + winner.row;
+      item.appendChild(document.createElement('b')).textContent = 'comentário ' + winner.row;
       return item;
     }));
     $('r-proof').replaceChildren(...proof(session).flatMap(([term, value]) => {
@@ -417,9 +417,10 @@
       session.campaign,
       session.prize && 'Prêmio: ' + session.prize,
       '',
-      ...session.results.map((w, i) => `${label(i, session)}: linha ${w.row} · ${handle(w.user)}${w.text ? ' · ' + w.text : ''}`),
+      ...session.results.map((w, i) => `${label(i, session)}: comentário ${w.row} · ${handle(w.user)}${w.text ? ' · ' + w.text : ''}`),
       '',
-      ...session.annulled.map((a) => `Anulado (${a.position}): linha ${a.row} · ${handle(a.user)} · ${a.reason}`),
+      ...session.annulled.map((a) => `Anulado (${a.position}): comentário ${a.row} · ${handle(a.user)} · ${a.reason}`),
+      'O número do comentário é o número da linha na planilha.',
       'Resultado sujeito à conferência do regulamento.',
       '',
       ...proof(session).map(([term, value]) => `${term}: ${value}`)
@@ -452,7 +453,7 @@
     const step = Math.min(150, 1100 / session.results.length);
     session.results.forEach((winner, i) => {
       const y = 590 + i * step;
-      text(`${label(i, session)} · linha ${winner.row}`, y, Math.min(28, step * 0.28));
+      text(`${label(i, session)} · comentário ${winner.row}`, y, Math.min(28, step * 0.28));
       text(handle(winner.user), y + step * 0.45, Math.min(52, step * 0.4), 700);
     });
     text('Sujeito à conferência do regulamento', 1640, 24);

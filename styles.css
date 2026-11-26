@@ -105,7 +105,7 @@ kbd { border: 1px solid var(--line); border-radius: 5px; padding: 1px 6px; backg
 .reel.done { animation: land .45s ease-out; }
 @keyframes land { 40% { transform: scale(1.07); box-shadow: 0 0 80px rgba(250, 250, 247, .55); } }
 
-.row-number span { display: block; font-size: 38px; letter-spacing: .4em; text-transform: uppercase; opacity: .6; }
+.row-number span { display: block; font-size: 44px; letter-spacing: .3em; text-transform: uppercase; opacity: .6; }
 .row-number strong { display: block; font-family: var(--display); font-size: 300px; font-weight: 400; line-height: 1.15; font-variant-numeric: tabular-nums; }
 #w-user { font-weight: 700; }
 blockquote {
