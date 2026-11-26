@@ -120,9 +120,9 @@ blockquote {
 #r-list b { white-space: nowrap; align-self: center; font-weight: 600; }
 #r-proof { display: grid; grid-template-columns: auto 1fr; gap: 8px 28px; text-align: left; font-size: 24px; color: var(--muted); width: 100%; }
 #r-proof dd { color: var(--ink); overflow-wrap: anywhere; }
-.tools { display: flex; gap: 20px; transition: opacity .3s; }
+.tools { display: flex; flex-wrap: wrap; justify-content: center; gap: 20px; transition: opacity .3s; }
 .tools button { background: none; border: 2px solid var(--ink); border-radius: 60px; padding: 18px 40px; font-size: 28px; }
-#show.idle .tools { opacity: 0; }
+#show.idle:not(.demo) .tools { opacity: 0; }
 #stage .tools button { color: inherit; border-color: currentColor; }
 [data-scene="winner"] .tools button { opacity: .6; font-size: 22px; padding: 10px 28px; }
 

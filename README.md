@@ -2,6 +2,10 @@
 
 Site estático para sortear comentários do Instagram pelo número da linha da planilha. Sem servidor e sem banco de dados: a planilha é lida somente no navegador.
 
+## Para o cliente testar
+
+https://tflowcampobom.vercel.app/?teste abre direto na tela do sorteio, com participantes fictícios e o aviso "Simulação".
+
 ## Como usar
 
 1. Abra o site e carregue a planilha (`.xlsx`, `.xls` ou `.csv`) com **usuário, comentário e data e hora**.

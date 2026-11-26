@@ -219,6 +219,7 @@
     $('s-photo').hidden = !state.photo;
     if (state.photo) $('s-photo').src = state.photo;
     $('demo-badge').hidden = !state.source.demo;
+    $('show').classList.toggle('demo', state.source.demo);
     $('setup').hidden = true;
     $('show').hidden = false;
     fit();
@@ -233,7 +234,7 @@
 
   function close() {
     const session = state.session;
-    if (session?.drawnAt && !confirm('O resultado deste sorteio será apagado da tela. Voltar mesmo assim?')) return;
+    if (session?.drawnAt && !session.source.demo && !confirm('O resultado deste sorteio será apagado da tela. Voltar mesmo assim?')) return;
     state.run += 1;
     state.session = null;
     stopConfetti();
@@ -335,6 +336,7 @@
     const session = state.session;
     if (!session || session.drawnAt || currentScene !== 'intro') return;
     session.drawnAt = new Date();
+    audio.resume();
     drawNext();
   }
 
@@ -394,6 +396,7 @@
       dd.textContent = value;
       return [dt, dd];
     }));
+    $('again').hidden = !session.source.demo;
     scene('summary');
   }
 
@@ -509,6 +512,7 @@
     draw, next, image: saveImage, report: saveReport,
     ask: () => { $('annul').hidden = false; },
     cancel: () => { $('annul').hidden = true; },
+    again: () => { state.run += 1; stopConfetti(); open(); },
     annulComment: () => annul('comment'),
     annulPerson: () => annul('person')
   };
@@ -529,11 +533,18 @@
   });
 
   let idleTimer;
-  addEventListener('mousemove', () => {
+  addEventListener('pointermove', (e) => {
+    if (e.pointerType !== 'mouse') return;
     $('show').classList.remove('idle');
     clearTimeout(idleTimer);
     idleTimer = setTimeout(() => $('show').classList.add('idle'), 2000);
   });
   addEventListener('resize', fit);
-  addEventListener('beforeunload', (e) => { if (state.session?.drawnAt) e.preventDefault(); });
+
+  // Link de teste (/?teste): abre direto na tela do sorteio, com dados fictícios.
+  if (new URLSearchParams(location.search).has('teste')) {
+    loadDemo();
+    open();
+  }
+  addEventListener('beforeunload', (e) => { if (state.session?.drawnAt && !state.session.source.demo) e.preventDefault(); });
 })();
