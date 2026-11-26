@@ -124,7 +124,9 @@
       textCol, dateCol,
       dates: state.dates,
       hasHeader: $('has-header').checked,
-      rules: useRules ? { ...Draw.BLACK_TFLOW, excluded } : null
+      rules: useRules
+        ? { ...Draw.BLACK_TFLOW, excluded, period: $('rule-period').checked, unique: $('rule-unique').checked }
+        : null
     });
     const { entries, rejected, people } = state.list;
     const reasons = {};
@@ -140,10 +142,22 @@
 
     const warnings = [];
     if (useRules && textCol < 0) warnings.push('Sem a coluna do comentário não dá para conferir as marcações.');
-    if (useRules && dateCol < 0) warnings.push('Sem a coluna de data, o prazo NÃO está sendo conferido.');
-    if (!useRules) warnings.push('Regulamento desligado: toda linha com usuário concorre.');
+    if (useRules && $('rule-period').checked && dateCol < 0) warnings.push('Sem a coluna de data, o prazo NÃO está sendo conferido.');
+    if (useRules && !$('rule-period').checked) warnings.push('Comentários fora do prazo estão concorrendo.');
+    if (useRules && !$('rule-unique').checked) warnings.push('Marcações repetidas do mesmo amigo estão concorrendo.');
+    if (!useRules) warnings.push('Sem critérios: toda linha com usuário concorre.');
     $('warning').textContent = warnings.join(' ');
     $('warning').hidden = !warnings.length;
+  }
+
+  // O comprovante diz exatamente o que foi aplicado.
+  function describeRules() {
+    if (!$('rules').checked) return 'todas as linhas com usuário';
+    return [
+      'marcação de amigo',
+      $('rule-period').checked ? 'no prazo' : 'prazo não aplicado',
+      $('rule-unique').checked ? 'amigo conta uma vez' : 'repetidos contam'
+    ].join(', ');
   }
 
   function saveAudit() {
@@ -202,7 +216,7 @@
       detail: $('detail').value.trim(),
       auth, winners, alternates,
       entries: state.list.entries,
-      rules: $('rules').checked,
+      criteria: describeRules(),
       rejected: state.list.rejected.length,
       source: { ...state.source },
       digits: String(state.list.entries.at(-1).row).length,
@@ -368,7 +382,7 @@
     return [
       ['Data e hora', session.drawnAt.toLocaleString('pt-BR', { timeZoneName: 'short' })],
       ['Participações válidas', number.format(session.entries.length)],
-      ['Regulamento', session.rules ? `aplicado (${number.format(session.rejected)} fora)` : 'não aplicado'],
+      ['Critérios', `${session.criteria} (${number.format(session.rejected)} fora)`],
       ...(session.annulled.length ? [['Sorteios anulados', session.annulled.map((a) => 'comentário ' + a.row).join(', ')]] : []),
       ['Arquivo', session.source.name],
       ['SHA-256', session.source.hash],
@@ -501,7 +515,7 @@
   $('file').addEventListener('change', (e) => e.target.files[0] && loadFile(e.target.files[0]));
   $('demo').addEventListener('click', loadDemo);
   $('sheet').addEventListener('change', readSheet);
-  ['col-user', 'col-text', 'col-date', 'has-header', 'rules', 'excluded'].forEach((id) => $(id).addEventListener('change', refresh));
+  ['col-user', 'col-text', 'col-date', 'has-header', 'rules', 'rule-period', 'rule-unique', 'excluded'].forEach((id) => $(id).addEventListener('change', refresh));
   $('photo').addEventListener('change', (e) => {
     if (state.photo) URL.revokeObjectURL(state.photo);
     state.photo = e.target.files[0] ? URL.createObjectURL(e.target.files[0]) : '';

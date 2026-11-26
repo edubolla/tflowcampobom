@@ -19,7 +19,9 @@ https://tflowcampobom.vercel.app/?teste abre direto na tela do sorteio, com part
 
 - O número sorteado é o número da linha no Excel. Linhas inválidas apenas não concorrem.
 - Não reordene nem filtre a planilha depois de exportada.
-- Regulamento: comentários de 18/11/2026 9h00 a 25/11/2026 23h59 (Brasília), marcando um amigo ainda não marcado pela mesma pessoa. Datas sem fuso são lidas como horário de Brasília.
+- Por padrão, concorre todo comentário que marca um amigo (a própria marcação e as da loja não contam).
+- O prazo (18/11/2026 9h00 a 25/11/2026 23h59, Brasília) e o limite de uma vez por amigo são opções desligadas por padrão. O regulamento publicado prevê as duas (itens 2.2 e 4.2).
+- O comprovante registra os critérios aplicados.
 - A conferência de seguir, curtir, compartilhar, grupo VIP, idade, residência e perfis falsos é manual.
 - Sorteio com `crypto.getRandomValues`, sem viés. A mesma pessoa não é sorteada duas vezes.
 - Cada resultado é definido antes da animação, que apenas o revela. Anulações ficam no comprovante.

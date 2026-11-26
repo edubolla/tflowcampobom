@@ -31,6 +31,10 @@ assert.deepStrictEqual(result.rejected.map((e) => [e.row, e.reason]), [
   [11, 'fora do período'], [13, 'perfil não pode participar'], [14, 'data não reconhecida']
 ]);
 
+// Sem prazo e sem limite por amigo: só ficam de fora quem não marcou amigo e perfis impedidos.
+const loose = buildEntries(rows, { ...options, rules: { ...BLACK_TFLOW, period: false, unique: false } });
+assert.deepStrictEqual(loose.rejected.map((e) => e.row), [4, 7, 8, 9]);
+
 const all = buildEntries(rows, { ...options, rules: null });
 assert.strictEqual(all.entries.length, 12);
 

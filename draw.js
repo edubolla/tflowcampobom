@@ -45,7 +45,8 @@
   /**
    * rows: matriz da planilha começando em A1, de modo que índice + 1 = linha do Excel.
    * O número de cada linha nunca muda; linhas inválidas apenas não concorrem.
-   * rules: null (todas as linhas com usuário concorrem) ou { start, end, brands, excluded }.
+   * rules: null (todas as linhas com usuário concorrem) ou { start, end, brands, excluded, period, unique }.
+   * period: false não confere o prazo; unique: false deixa o mesmo amigo contar mais de uma vez.
    */
   function buildEntries(rows, { userCol, textCol, dateCol = -1, dates = rows, hasHeader, rules = null }) {
     const entries = [];
@@ -73,10 +74,10 @@
         const friends = mentions(entry.text).filter((f) => f !== entry.key && !rules.brands.includes(f));
         const seen = used.get(entry.key) || new Set();
         if (blocked.has(entry.key)) reason = 'perfil não pode participar';
-        else if (dateCol >= 0 && Number.isNaN(entry.when)) reason = 'data não reconhecida';
-        else if (entry.when < rules.start || entry.when > rules.end) reason = 'fora do período';
+        else if (rules.period !== false && dateCol >= 0 && Number.isNaN(entry.when)) reason = 'data não reconhecida';
+        else if (rules.period !== false && (entry.when < rules.start || entry.when > rules.end)) reason = 'fora do período';
         else if (!friends.length) reason = 'sem marcação de amigo';
-        else if (friends.every((f) => seen.has(f))) reason = 'amigo já marcado antes';
+        else if (rules.unique !== false && friends.every((f) => seen.has(f))) reason = 'amigo já marcado antes';
         else {
           friends.forEach((f) => seen.add(f));
           used.set(entry.key, seen);
