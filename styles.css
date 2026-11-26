@@ -22,6 +22,12 @@ button { cursor: pointer; }
 
 /* ---------- Configuração ---------- */
 #setup { max-width: 720px; margin: 0 auto; padding: 40px 16px 64px; }
+#lock { max-width: 420px; margin: 0 auto; padding: 48px 16px; }
+#lock h1 { font-size: 28px; font-weight: 600; margin-bottom: 20px; }
+#lock .stack { margin: 0 0 14px; }
+#lock input:not([type="checkbox"]) { color: var(--ink); border: 1px solid var(--line); border-radius: 10px; padding: 12px; background: var(--paper); font-size: 16px; }
+#lock .check { margin-bottom: 16px; }
+#lock .warning { margin: 0 0 14px; }
 #setup header { margin-bottom: 28px; }
 .setup-logo { width: 150px; display: block; margin-bottom: 24px; }
 #setup h1 { font-size: 32px; font-weight: 600; }

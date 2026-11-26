@@ -12,6 +12,24 @@
 </head>
 <body>
 
+  <!-- /black2026: lista já carregada, protegida por senha -->
+  <main id="lock" hidden>
+    <img src="assets/logo.png" alt="TFLOW" class="setup-logo">
+    <h1>Sorteio Black TFLOW</h1>
+    <form class="card" id="lock-form">
+      <label class="stack">Senha
+        <input type="password" id="lock-password" autocomplete="current-password" autocapitalize="none" required>
+      </label>
+      <label class="stack">Certificado de autorização (opcional)
+        <input type="text" id="lock-auth" maxlength="60">
+      </label>
+      <label class="check"><input type="checkbox" id="lock-sound" checked> Efeitos sonoros</label>
+      <p class="warning" id="lock-error" role="alert" hidden></p>
+      <button type="submit" class="primary" id="lock-open">Abrir sorteio</button>
+    </form>
+    <p class="hint">Na tela do sorteio: <kbd>Espaço</kbd> avança, <kbd>F</kbd> tela cheia, <kbd>Esc</kbd> sai.</p>
+  </main>
+
   <!-- Configuração (não aparece no vídeo) -->
   <main id="setup">
     <header>

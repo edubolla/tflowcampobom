@@ -1,0 +1,4 @@
+{
+  "trailingSlash": false,
+  "rewrites": [{ "source": "/black2026", "destination": "/index.html" }]
+}

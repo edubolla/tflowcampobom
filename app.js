@@ -3,6 +3,8 @@
 
   const $ = (id) => document.getElementById(id);
   const number = new Intl.NumberFormat('pt-BR');
+  // Página com a lista pronta e criptografada (ver README).
+  const locked = location.pathname.replace(/\/+$/, '') === '/black2026' || new URLSearchParams(location.search).has('black2026');
   const handle = (user) => '@' + user.replace(/^@+/, '');
   const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -114,13 +116,14 @@
 
   function refresh() {
     if (!state.source) return;
-    const demo = state.source.demo;
+    // Dados fictícios e lista pronta têm colunas fixas.
+    const fixed = state.source.demo || state.source.fixed;
     const useRules = $('rules').checked;
-    const dateCol = demo ? 2 : Number($('col-date').value);
-    const textCol = demo ? 1 : Number($('col-text').value);
+    const dateCol = fixed ? 2 : Number($('col-date').value);
+    const textCol = fixed ? 1 : Number($('col-text').value);
     const excluded = $('excluded').value.split(/[\s,;]+/).filter(Boolean);
     state.list = Draw.buildEntries(state.rows, {
-      userCol: demo ? 0 : Number($('col-user').value),
+      userCol: fixed ? 0 : Number($('col-user').value),
       textCol, dateCol,
       dates: state.dates,
       hasHeader: $('has-header').checked,
@@ -169,6 +172,62 @@
     XLSX.utils.book_append_sheet(book,
       XLSX.utils.aoa_to_sheet([['linha', 'usuario', 'comentario', 'situacao', 'motivo'], ...lines]), 'Conferência');
     XLSX.writeFile(book, 'conferencia-sorteio.xlsx');
+  }
+
+  /* ---------- Lista pronta, com senha ---------- */
+
+  const bytes = (base64) => Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
+
+  async function decrypt(file, password) {
+    // Maiúsculas, espaços e traços não fazem diferença na digitação.
+    const normalized = password.toLowerCase().replace(/[^a-z0-9]/g, '');
+    const material = await crypto.subtle.importKey('raw', new TextEncoder().encode(normalized), 'PBKDF2', false, ['deriveKey']);
+    const key = await crypto.subtle.deriveKey(
+      { name: 'PBKDF2', hash: 'SHA-256', salt: bytes(file.salt), iterations: file.iterations },
+      material, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+    const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: bytes(file.iv) }, key, bytes(file.data));
+    return JSON.parse(new TextDecoder().decode(plain));
+  }
+
+  async function unlock(event) {
+    event.preventDefault();
+    const error = (message) => {
+      $('lock-error').textContent = message;
+      $('lock-error').hidden = !message;
+    };
+    error('');
+    $('lock-open').disabled = true;
+    try {
+      let file;
+      try {
+        const response = await fetch('/black2026.enc.json', { cache: 'no-store' });
+        if (!response.ok) throw new Error(response.status);
+        file = await response.json();
+      } catch {
+        return error('Não consegui carregar a lista. Confira a internet e tente de novo.');
+      }
+      let payload;
+      try { payload = await decrypt(file, $('lock-password').value); }
+      catch { return error('Senha incorreta.'); }
+
+      state.rows = payload.rows;
+      state.dates = payload.rows;
+      state.source = { name: payload.name, hash: payload.hash, demo: false, fixed: true };
+      // Critérios fixados para esta página.
+      $('has-header').checked = true;
+      $('rules').checked = true;
+      $('rule-period').checked = false;
+      $('rule-unique').checked = false;
+      $('excluded').value = '';
+      ['campaign', 'prize', 'detail', 'winners', 'alternates'].forEach((id) => { $(id).value = $(id).defaultValue; });
+      $('auth').value = $('lock-auth').value;
+      $('sound').checked = $('lock-sound').checked;
+      refresh();
+      $('lock-password').value = '';
+      open();
+    } finally {
+      $('lock-open').disabled = false;
+    }
   }
 
   /* ---------- Som ---------- */
@@ -235,6 +294,7 @@
     $('demo-badge').hidden = !state.source.demo;
     $('show').classList.toggle('demo', state.source.demo);
     $('setup').hidden = true;
+    $('lock').hidden = true;
     $('show').hidden = false;
     fit();
     scene('intro');
@@ -253,7 +313,7 @@
     state.session = null;
     stopConfetti();
     $('show').hidden = true;
-    $('setup').hidden = false;
+    $(locked ? 'lock' : 'setup').hidden = false;
     if (document.fullscreenElement) document.exitFullscreen();
   }
 
@@ -555,6 +615,12 @@
     idleTimer = setTimeout(() => $('show').classList.add('idle'), 2000);
   });
   addEventListener('resize', fit);
+
+  $('lock-form').addEventListener('submit', unlock);
+  if (locked) {
+    $('setup').hidden = true;
+    $('lock').hidden = false;
+  }
 
   // Link de teste (/?teste): abre direto na tela do sorteio, com dados fictícios.
   if (new URLSearchParams(location.search).has('teste')) {

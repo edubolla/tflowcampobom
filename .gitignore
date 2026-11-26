@@ -7,3 +7,6 @@ comprovante-sorteio*.txt
 resultado-sorteio*.png
 .DS_Store
 .vercel
+# Lista criptografada e senha ficam fora do GitHub
+*.enc.json
+senha*.txt

@@ -6,6 +6,10 @@ Site estático para sortear comentários do Instagram pelo número da linha da p
 
 https://tflowcampobom.vercel.app/?teste abre direto na tela do sorteio, com participantes fictícios e o aviso "Simulação".
 
+## Lista pronta com senha
+
+`/black2026` abre o sorteio com a lista já carregada, criptografada (PBKDF2 + AES-GCM). O arquivo `black2026.enc.json` **não vai para o GitHub**: publique com `vercel deploy --prod`. Um deploy feito a partir do GitHub não teria a lista.
+
 ## Como usar
 
 1. Abra o site e carregue a planilha (`.xlsx`, `.xls` ou `.csv`) com **usuário, comentário e data e hora**.
